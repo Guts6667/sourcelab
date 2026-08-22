@@ -31,7 +31,8 @@ services:
       target: runtime
     environment:
       PORT: 3000
-      DATABASE_URL: postgresql://sourcelab:local-only@db:5432/sourcelab
+      # Défaut volontaire d’évaluation : localhost désigne le container api.
+      DATABASE_URL: postgresql://sourcelab:local-only@localhost:5432/sourcelab
     ports:
       - "3000:3000"
     healthcheck:
