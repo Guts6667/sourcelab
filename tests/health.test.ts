@@ -16,18 +16,18 @@ describe('GET /health/live', () => {
       503,
       'not_ready',
     ],
-  ])('reports database readiness as %s', async (_name, probe, status, bodyStatus) => {
-    vi.spyOn(console, 'info').mockImplementation(() => undefined);
-    const testApp = createApp(
-      new InMemoryProjectRepository(),
-      probe,
-    );
+  ])(
+    'reports database readiness as %s',
+    async (_name, probe, status, bodyStatus) => {
+      vi.spyOn(console, 'info').mockImplementation(() => undefined);
+      const testApp = createApp(new InMemoryProjectRepository(), probe);
 
-    const response = await testApp.request('/health/ready');
+      const response = await testApp.request('/health/ready');
 
-    expect(response.status).toBe(status);
-    await expect(response.json()).resolves.toEqual({ status: bodyStatus });
-  });
+      expect(response.status).toBe(status);
+      await expect(response.json()).resolves.toEqual({ status: bodyStatus });
+    },
+  );
 
   it('confirms that the API process is alive', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined);

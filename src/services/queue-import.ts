@@ -1,12 +1,12 @@
-import type { Prisma, PrismaClient } from "../generated/prisma/client.js";
-import type { ImportSourceInput } from "../contracts/import-source.js";
+import type { Prisma, PrismaClient } from '../generated/prisma/client.js';
+import type { ImportSourceInput } from '../contracts/import-source.js';
 
 export class ProjectNotFoundError extends Error {
-  readonly code = "PROJECT_NOT_FOUND";
+  readonly code = 'PROJECT_NOT_FOUND';
 
   constructor(projectId: string) {
     super(`Project ${projectId} was not found`);
-    this.name = "ProjectNotFoundError";
+    this.name = 'ProjectNotFoundError';
   }
 }
 
@@ -14,7 +14,7 @@ export type QueuedImport = {
   sourceId: string;
   sourceVersionId: string;
   jobId: string;
-  status: "QUEUED";
+  status: 'QUEUED';
 };
 
 export type CreateJob = (
@@ -29,7 +29,7 @@ export type QueueSource = (
 
 const createProcessingJob: CreateJob = (transaction, sourceVersionId) =>
   transaction.processingJob.create({
-    data: { sourceVersionId, status: "QUEUED" },
+    data: { sourceVersionId, status: 'QUEUED' },
   });
 
 export function createQueueImport(
@@ -61,9 +61,9 @@ export function createQueueImport(
         data: {
           sourceId: source.id,
           versionLabel: input.versionLabel,
-          mediaType: "text/markdown",
+          mediaType: 'text/markdown',
           rawContent: input.markdownText,
-          status: "QUEUED",
+          status: 'QUEUED',
         },
       });
 
@@ -73,7 +73,7 @@ export function createQueueImport(
         sourceId: source.id,
         sourceVersionId: sourceVersion.id,
         jobId: job.id,
-        status: "QUEUED",
+        status: 'QUEUED',
       };
     });
 }

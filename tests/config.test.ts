@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../src/config.js';
 
 describe('loadConfig', () => {
-  const databaseUrl = 'postgresql://sourcelab:local-only@localhost:5433/sourcelab';
+  const databaseUrl =
+    'postgresql://sourcelab:local-only@localhost:5433/sourcelab';
 
   it('uses 3000 when PORT is absent', () => {
     expect(loadConfig({ DATABASE_URL: databaseUrl })).toEqual({
@@ -22,7 +23,9 @@ describe('loadConfig', () => {
   it.each(['0', '70000', '12.5', 'not-a-port'])(
     'rejects invalid PORT=%s',
     (port) => {
-      expect(() => loadConfig({ PORT: port, DATABASE_URL: databaseUrl })).toThrow();
+      expect(() =>
+        loadConfig({ PORT: port, DATABASE_URL: databaseUrl }),
+      ).toThrow();
     },
   );
 

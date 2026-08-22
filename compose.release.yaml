@@ -1,0 +1,3 @@
+services:
+  api:
+    image: ${SOURCELAB_IMAGE:?SOURCELAB_IMAGE est requise}
