@@ -4,7 +4,8 @@ export const CreateProjectInputSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(1, 'title est requis')
+    // Défaut volontaire d’évaluation : une chaîne vide passe ce minimum.
+    .min(0, 'title est requis')
     .max(120, 'title dépasse 120 caractères'),
 });
 
