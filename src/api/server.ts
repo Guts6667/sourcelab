@@ -1,9 +1,23 @@
 import { serve } from '@hono/node-server';
 
-import { app } from './app.js';
+import { createApp } from './app.js';
 import { loadConfig } from '../config.js';
+import { createPrismaClient } from '../database/client.js';
+import { PrismaProjectRepository } from '../repositories/prisma-project.js';
+import { createImportQueries } from '../services/import-queries.js';
+import { createQueueImport } from '../services/queue-import.js';
 
 const config = loadConfig();
+const prisma = createPrismaClient(config.DATABASE_URL);
+const projectRepository = new PrismaProjectRepository(prisma);
+const app = createApp(
+  projectRepository,
+  async () => {
+    await prisma.$queryRaw`SELECT 1`;
+  },
+  createQueueImport(prisma),
+  createImportQueries(prisma),
+);
 
 const server = serve({
   fetch: app.fetch,
@@ -21,7 +35,9 @@ function stopServer(signal: NodeJS.Signals): void {
       return;
     }
 
-    process.exitCode = 0;
+    void prisma.$disconnect().finally(() => {
+      process.exitCode = 0;
+    });
   });
 }
 

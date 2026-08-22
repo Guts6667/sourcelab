@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate Prisma client
+        run: pnpm exec prisma generate
+        env:
+          DATABASE_URL: postgresql://generate-only:generate-only@localhost:5432/sourcelab
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: docker build --target runtime --tag sourcelab:${{ github.sha }} .
+      - name: Start real integration stack
+        run: docker compose up --build -d --wait api
+      - name: Integration test
+        run: pnpm test:integration
+        env:
+          SOURCELAB_URL: http://localhost:3000
+          DATABASE_URL: postgresql://sourcelab:local-only@localhost:5433/sourcelab
+      - name: Smoke assembled API
+        run: bash scripts/smoke.sh
+        env:
+          SOURCELAB_URL: http://localhost:3000
+      - name: Integration diagnostics
+        if: failure()
+        run: docker compose ps -a && docker compose logs --no-color
+      - name: Stop integration stack
+        if: always()
+        run: docker compose down -v
