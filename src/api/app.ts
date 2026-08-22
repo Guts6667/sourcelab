@@ -14,7 +14,14 @@ export type AppEnvironment = {
   };
 };
 
-export function createApp(projectRepository: ProjectRepository) {
+export type ReadinessProbe = () => Promise<void>;
+
+const readyByDefault: ReadinessProbe = () => Promise.resolve();
+
+export function createApp(
+  projectRepository: ProjectRepository,
+  readinessProbe: ReadinessProbe = readyByDefault,
+) {
   const app = new Hono<AppEnvironment>();
 
   app.use('*', async (context, next) => {
@@ -40,6 +47,15 @@ export function createApp(projectRepository: ProjectRepository) {
       status: 'ok',
     }),
   );
+
+  app.get('/health/ready', async (context) => {
+    try {
+      await readinessProbe();
+      return context.json({ status: 'ready' }, 200);
+    } catch {
+      return context.json({ status: 'not_ready' }, 503);
+    }
+  });
 
   app.post('/projects', async (context) => {
     let body: unknown;

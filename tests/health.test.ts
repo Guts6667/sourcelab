@@ -1,10 +1,32 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { app } from '../src/api/app.js';
+import { app, createApp } from '../src/api/app.js';
+import { InMemoryProjectRepository } from '../src/repositories/project.js';
 
 describe('GET /health/live', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it.each([
+    ['ready', () => Promise.resolve(), 200, 'ready'],
+    [
+      'not ready',
+      () => Promise.reject(new Error('database unavailable')),
+      503,
+      'not_ready',
+    ],
+  ])('reports database readiness as %s', async (_name, probe, status, bodyStatus) => {
+    vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    const testApp = createApp(
+      new InMemoryProjectRepository(),
+      probe,
+    );
+
+    const response = await testApp.request('/health/ready');
+
+    expect(response.status).toBe(status);
+    await expect(response.json()).resolves.toEqual({ status: bodyStatus });
   });
 
   it('confirms that the API process is alive', async () => {

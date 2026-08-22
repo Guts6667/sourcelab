@@ -18,21 +18,24 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
-    "prisma:generate": "prisma generate",
+    "check": "pnpm prisma:generate && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "prisma:generate": "DATABASE_URL=postgresql://generate-only:generate-only@localhost:5432/sourcelab prisma generate",
     "prisma:migrate": "prisma migrate dev"
   },
   "dependencies": {
     "@hono/node-server": "2.1.1",
+    "@prisma/adapter-pg": "7.9.1",
     "@prisma/client": "7.9.1",
+    "dotenv": "17.4.2",
     "hono": "4.13.0",
+    "pg": "8.23.0",
     "zod": "4.4.3"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "26.1.2",
+    "@types/pg": "8.23.1",
     "eslint": "10.8.0",
-    "dotenv": "17.4.2",
     "globals": "17.8.0",
     "prettier": "3.9.6",
     "prisma": "7.9.1",

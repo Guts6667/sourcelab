@@ -9,10 +9,18 @@ RUN pnpm install --frozen-lockfile
 
 FROM deps AS build
 
-COPY tsconfig.json tsconfig.build.json ./
+COPY tsconfig.json tsconfig.build.json prisma.config.ts ./
+COPY prisma ./prisma
 COPY src ./src
+RUN DATABASE_URL=postgresql://generate-only:generate-only@localhost:5432/sourcelab pnpm exec prisma generate
 RUN pnpm build
 RUN pnpm prune --prod
+
+FROM deps AS migrate
+
+COPY prisma.config.ts ./
+COPY prisma ./prisma
+CMD ["pnpm", "exec", "prisma", "migrate", "deploy"]
 
 FROM node:22-bookworm-slim AS runtime
 

@@ -1,6 +1,7 @@
 node_modules/
 dist/
 generated/
+src/generated/
 coverage/
 .env
 .DS_Store

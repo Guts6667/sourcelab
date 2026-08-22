@@ -1,10 +1,14 @@
 generator client {
   provider = "prisma-client"
-  output   = "../generated/prisma"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
 }
 
-// Le premier modèle métier est ajouté au checkpoint-04-postgres-project.
+model Project {
+  id        String   @id @default(cuid())
+  title     String
+  createdAt DateTime @default(now())
+}
