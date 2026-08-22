@@ -74,16 +74,10 @@ export function createProcessNextJob(prisma: PrismaClient) {
     try {
       normalizedContent = normalize(job.sourceVersion.rawContent);
     } catch (error) {
-      await prisma.$transaction([
-        prisma.sourceVersion.update({
-          where: { id: job.sourceVersionId },
-          data: { status: 'FAILED' },
-        }),
-        prisma.processingJob.update({
-          where: { id: job.id },
-          data: { status: 'FAILED', errorCode: 'NORMALIZATION_FAILED' },
-        }),
-      ]);
+      await prisma.processingJob.update({
+        where: { id: job.id },
+        data: { status: 'FAILED', errorCode: 'NORMALIZATION_FAILED' },
+      });
       throw error;
     }
 
@@ -91,7 +85,7 @@ export function createProcessNextJob(prisma: PrismaClient) {
       jobId: job.id,
       sourceVersionId: job.sourceVersionId,
       normalizedContent,
-      checksumSha256: sha256(normalizedContent),
+      checksumSha256: sha256(job.sourceVersion.rawContent),
     });
 
     return true;

@@ -1,0 +1,17 @@
+{
+  "projectTitle": "Corpus architecture",
+  "nominalImport": {
+    "title": "Architecture du corpus",
+    "origin": "internal://architecture.md",
+    "versionLabel": "v1",
+    "markdownText": "# Architecture  \r\n\r\nVersion initiale.\r\n",
+    "expectedNormalizedContent": "# Architecture\n\nVersion initiale.\n",
+    "expectedChecksumSha256": "238f59ded971d85897859590797cdaba7e5ab16dced3e0411f2a2d3d06fa1195"
+  },
+  "controlledFailure": {
+    "origin": "internal://normalization-failure.md",
+    "expectedJobStatus": "FAILED",
+    "expectedVersionStatus": "FAILED",
+    "expectedErrorCode": "NORMALIZATION_FAILED"
+  }
+}
