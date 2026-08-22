@@ -1,10 +1,11 @@
-import { serve } from "@hono/node-server";
+import { serve } from '@hono/node-server';
 
-import { createApp } from "./app.js";
-import { loadConfig } from "../config.js";
-import { createPrismaClient } from "../database/client.js";
-import { PrismaProjectRepository } from "../repositories/prisma-project.js";
-import { createQueueImport } from "../services/queue-import.js";
+import { createApp } from './app.js';
+import { loadConfig } from '../config.js';
+import { createPrismaClient } from '../database/client.js';
+import { PrismaProjectRepository } from '../repositories/prisma-project.js';
+import { createImportQueries } from '../services/import-queries.js';
+import { createQueueImport } from '../services/queue-import.js';
 
 const config = loadConfig();
 const prisma = createPrismaClient(config.DATABASE_URL);
@@ -15,6 +16,7 @@ const app = createApp(
     await prisma.$queryRaw`SELECT 1`;
   },
   createQueueImport(prisma),
+  createImportQueries(prisma),
 );
 
 const server = serve({
@@ -28,7 +30,7 @@ function stopServer(signal: NodeJS.Signals): void {
   console.info(`Received ${signal}; stopping SourceLab API.`);
   server.close((error) => {
     if (error) {
-      console.error("SourceLab API could not stop cleanly.", error);
+      console.error('SourceLab API could not stop cleanly.', error);
       process.exitCode = 1;
       return;
     }
@@ -39,5 +41,5 @@ function stopServer(signal: NodeJS.Signals): void {
   });
 }
 
-process.once("SIGINT", stopServer);
-process.once("SIGTERM", stopServer);
+process.once('SIGINT', stopServer);
+process.once('SIGTERM', stopServer);

@@ -2,13 +2,13 @@ services:
   db:
     image: postgres:17-alpine
     ports:
-      - "127.0.0.1:5433:5432"
+      - '127.0.0.1:5433:5432'
     environment:
       POSTGRES_DB: sourcelab
       POSTGRES_USER: sourcelab
       POSTGRES_PASSWORD: local-only
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sourcelab -d sourcelab"]
+      test: ['CMD-SHELL', 'pg_isready -U sourcelab -d sourcelab']
       interval: 2s
       timeout: 2s
       retries: 15
@@ -33,18 +33,30 @@ services:
       PORT: 3000
       DATABASE_URL: postgresql://sourcelab:local-only@db:5432/sourcelab
     ports:
-      - "3000:3000"
+      - '3000:3000'
     healthcheck:
       test:
         [
-          "CMD",
-          "node",
-          "-e",
+          'CMD',
+          'node',
+          '-e',
           "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
         ]
       interval: 3s
       timeout: 2s
       retries: 20
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    profiles: ['tools']
+    build:
+      context: .
+      target: runtime
+    command: ['node', 'dist/worker/main.js']
+    environment:
+      DATABASE_URL: postgresql://sourcelab:local-only@db:5432/sourcelab
     depends_on:
       migrate:
         condition: service_completed_successfully

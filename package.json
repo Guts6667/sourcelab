@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "tsx watch src/api/server.ts",
     "start": "node dist/api/server.js",
-    "worker": "tsx watch src/worker/main.ts",
+    "worker": "tsx src/worker/main.ts",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
